@@ -1,3 +1,53 @@
+.provider-card {
+  position: relative;
+  scroll-margin-top: var(--portrait);
+
+  &:focus {
+    outline: 2px solid transparent;
+    box-shadow:
+      0 0 0 3px #bd6862,
+      var(--shadow);
+  }
+}
+
+.provider-card__heart {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  color: var(--sage);
+  background: transparent;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  fill: none;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    color: #b34f50;
+    background: #f7eeed;
+  }
+
+  &[aria-pressed='true'] {
+    fill: currentColor;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: save-provider 220ms ease-out;
+    }
+  }
+}
+
+@keyframes save-provider {
+  50% {
+    transform: scale(1.12);
+  }
+}
+
 .provider-card,
 .skeleton {
   height: 100%;

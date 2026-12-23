@@ -7,6 +7,25 @@ without refreshing the page.
 The forest is decorative. Move the pointer over the trees to see them sway, or use the pause
 button to stop the animation. The page also respects the system setting for reduced motion.
 
+## Save for later
+
+- Select a heart to save a provider. Select it again to remove just that provider.
+- The header heart shows the total saved. Open it to see saved providers, jump to a provider's
+  card or remove an individual selection. Keep choices when the visitor returns.
+- **Send selection** simulates sending the current selection. It sends no email and keeps the list.
+- **Delete selection** clears the saved list. Visitors can keep browsing and have ten seconds
+  to undo the action.
+- If a change cannot be saved, let the visitor know.
+
+## Review exercise
+
+You have **30 minutes** to review the desktop experience and the changes against `main`.
+Follow a visitor from saving providers to deciding who to keep. Leave up to three priority
+comments. Include one UX improvement to a flow that already works, and explain the trade-off.
+For each comment, describe the impact, how you would verify it and whether it blocks release.
+Finish with a merge decision, one regression test and one improvement you would defer.
+Flag assumptions. No code changes are required.
+
 ## Run locally
 
 Use Node.js 24 and npm. If you use nvm, run `nvm install` in the project directory first.

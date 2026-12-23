@@ -1,8 +1,12 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { sampleProviders } from '../sampleProviders';
 import { ProviderDirectory } from './ProviderDirectory';
+
+afterEach(() => localStorage.clear());
+
+const savedMenu = () => screen.getByRole('button', { name: /saved for later/i });
 
 const anna = {
   userInfo: { firebaseUid: 'a', avatar: 'https://example.com/anna.jpg' },
@@ -72,6 +76,79 @@ it('keeps the loaded directory in place while a visitor pauses and resumes the f
   expect(screen.getByRole('button', { name: 'Pause forest animation' })).toHaveFocus();
   expect(screen.getByRole('article')).toBe(provider);
   expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('updates the saved count while keeping each provider independently selectable', async () => {
+  const user = userEvent.setup();
+  const request = mockApi().mockResolvedValue(Response.json(directory([anna, lin])));
+  render(<ProviderDirectory />);
+  const heart = (name: RegExp) => screen.getByRole('button', { name });
+
+  await user.click(await screen.findByRole('button', { name: /save Lin Tran/i }));
+  await user.click(heart(/save Anna Miller/i));
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (2)');
+  await user.click(heart(/save Anna Miller/i));
+  expect(heart(/save Anna Miller/i)).toHaveAttribute('aria-pressed', 'false');
+  expect(heart(/save Lin Tran/i)).toHaveAttribute('aria-pressed', 'true');
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (1)');
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('restores the saved provider when the directory order changes', async () => {
+  const user = userEvent.setup();
+  mockApi().mockImplementation(async () => Response.json(directory([])));
+  const firstVisit = render(<ProviderDirectory samples={sampleProviders} />);
+  const hearts = await screen.findAllByRole('button', { name: /save .+ for later/i });
+  await user.click(hearts[1]!);
+  firstVisit.unmount();
+
+  render(<ProviderDirectory samples={[...sampleProviders].reverse()} />);
+  const restored = await screen.findAllByRole('button', { name: /save .+ for later/i });
+  expect(restored[0]).toHaveAttribute('aria-pressed', 'true');
+  expect(restored[1]).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('clears the saved selection across visits', async () => {
+  const user = userEvent.setup();
+  mockApi().mockImplementation(async () => Response.json(directory([anna, lin])));
+  const visit = render(<ProviderDirectory />);
+  await user.click(await screen.findByRole('button', { name: /save Anna Miller/i }));
+  await user.click(screen.getByRole('button', { name: /save Lin Tran/i }));
+  await user.click(savedMenu());
+  await user.click(screen.getByRole('button', { name: 'Delete selection' }));
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (0)');
+  visit.unmount();
+
+  render(<ProviderDirectory />);
+  expect(await screen.findAllByRole('button', { pressed: false })).toHaveLength(2);
+});
+
+it('sends only the remaining selection without making a request or clearing it', async () => {
+  const user = userEvent.setup();
+  const request = mockApi().mockResolvedValue(Response.json(directory([anna, lin])));
+  render(<ProviderDirectory />);
+  await user.click(await screen.findByRole('button', { name: /save Lin Tran/i }));
+  await user.click(screen.getByRole('button', { name: /save Anna Miller/i }));
+  await user.click(savedMenu());
+  expect(screen.getByRole('link', { name: /Lin Tran/i })).toHaveAttribute('href', '#provider-b');
+  await user.click(screen.getByRole('button', { name: 'Remove Anna Miller' }));
+  await user.click(screen.getByRole('button', { name: 'Send selection' }));
+
+  expect(screen.queryByRole('link', { name: /Anna Miller/i })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: /Lin Tran/i })).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('1 provider selected.');
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (1)');
+  expect(request).toHaveBeenCalledTimes(1);
+});
+
+it('offers an undo action after clearing a selection', async () => {
+  const user = userEvent.setup();
+  mockApi().mockImplementation(async () => Response.json(directory([lin])));
+  render(<ProviderDirectory />);
+  await user.click(await screen.findByRole('button', { name: /save Lin Tran/i }));
+  await user.click(savedMenu());
+  await user.click(screen.getByRole('button', { name: 'Delete selection' }));
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeVisible();
 });
 
 it('shows initials if a provider photo cannot be loaded', async () => {

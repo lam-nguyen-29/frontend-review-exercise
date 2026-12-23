@@ -2,10 +2,14 @@ import { useEffect, useState } from 'react';
 import { getProviders, type Provider } from '../api/providers';
 import { ForestBreeze } from '../components/ForestBreeze';
 import { ProviderCard } from '../components/ProviderCard';
+import { SavedSelection } from '../components/SavedSelection';
+import { FavoritesContext, useFavoriteState } from '../hooks/useFavorites';
 import './ProviderDirectory.scss';
 
-type DirectoryState =
-  { status: 'loading' } | { status: 'ready'; providers: Provider[] } | { status: 'error' };
+export type DirectoryState =
+  | { status: 'loading' }
+  | { status: 'ready'; providers: Provider[]; refreshing?: boolean }
+  | { status: 'error' };
 
 function useDirectory(samples?: Provider[]) {
   const [state, setState] = useState<DirectoryState>({ status: 'loading' });
@@ -20,18 +24,28 @@ function useDirectory(samples?: Provider[]) {
         if (!signal.aborted) setState({ status: 'ready', providers });
       })
       .catch(() => {
-        if (!signal.aborted) setState({ status: 'error' });
+        if (signal.aborted) return;
+        setState((current) =>
+          current.status === 'ready' ? { ...current, refreshing: false } : { status: 'error' },
+        );
       });
 
     return () => controller.abort();
   }, [attempt, samples]);
 
-  function retry() {
-    setState({ status: 'loading' });
+  function refresh() {
+    setState((current) =>
+      current.status === 'ready' ? { ...current, refreshing: true } : current,
+    );
     setAttempt((current) => current + 1);
   }
 
-  return { state, retry };
+  function retry() {
+    setState({ status: 'loading' });
+    refresh();
+  }
+
+  return { state, retry, refresh };
 }
 
 function ProviderList({ state, retry }: { state: DirectoryState; retry: () => void }) {
@@ -70,7 +84,7 @@ function ProviderList({ state, retry }: { state: DirectoryState; retry: () => vo
   }
 
   return (
-    <ul className="provider-grid" aria-label="Providers">
+    <ul className="provider-grid" aria-label="Providers" aria-busy={state.refreshing}>
       {state.providers.map((provider) => (
         <li key={provider.id}>
           <ProviderCard provider={provider} />
@@ -82,15 +96,19 @@ function ProviderList({ state, retry }: { state: DirectoryState; retry: () => vo
 
 export function ProviderDirectory({ samples }: { samples?: Provider[] }) {
   const directory = useDirectory(samples);
+  const selection = useFavoriteState();
   return (
-    <>
-      <header className="masthead">
-        <ForestBreeze />
+    <FavoritesContext.Provider value={selection}>
+      <header>
+        <div className="masthead">
+          <ForestBreeze />
+        </div>
+        <SavedSelection directory={directory.state} onClear={directory.refresh} />
       </header>
       <main className="container">
         <h1 className="sr-only">Providers</h1>
         <ProviderList state={directory.state} retry={directory.retry} />
       </main>
-    </>
+    </FavoritesContext.Provider>
   );
 }
