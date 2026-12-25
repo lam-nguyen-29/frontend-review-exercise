@@ -1,5 +1,10 @@
 # Provider directory
 
+This branch adds **Save for later**. Visitors can keep a selection in this browser, revisit a card
+from the header, remove providers and undo a cleared selection. See the
+[30-minute desktop review brief](./frontend-candidate-brief.md) for the requirements and how to
+leave feedback on the PR.
+
 Visitors can browse up to six providers without signing in. Each card shows a name, a photo or
 initials, and the languages the provider speaks. If the directory fails to load, visitors can retry
 without refreshing the page.

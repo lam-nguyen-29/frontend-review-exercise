@@ -1,0 +1,40 @@
+.heart {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sage);
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+  fill: none;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    color: #b3524f;
+    background: #f7eeed;
+  }
+
+  &[aria-pressed='true'],
+  &:has(span) {
+    fill: currentColor;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &[aria-pressed='true'] svg {
+      animation: save-provider 220ms ease-out;
+    }
+  }
+}
+
+@keyframes save-provider {
+  50% {
+    transform: scale(1.14);
+  }
+}

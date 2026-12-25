@@ -1,0 +1,123 @@
+.selection {
+  --coral: #b3524f;
+  --portrait: 46px;
+
+  .heart,
+  .selection__panel {
+    position: absolute;
+    right: max(5vw, 50% - 600px);
+    z-index: 4;
+  }
+
+  .heart {
+    color: var(--coral);
+    background: var(--paper);
+    box-shadow: var(--shadow);
+
+    span {
+      position: absolute;
+      top: -4px;
+      right: -3px;
+      min-width: 19px;
+      padding: 2px 5px;
+      background: #be4039;
+      color: white;
+      font-size: 0.75rem;
+      border: 1px solid white;
+      border-radius: 20px;
+    }
+  }
+
+  :where(button:not(.heart)) {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    background: none;
+    font-weight: 600;
+    color: inherit;
+  }
+}
+
+.selection__panel {
+  top: 64px;
+  width: min(360px, 90vw);
+  padding: 16px 20px 12px;
+  border-radius: 20px;
+  background: white;
+  box-shadow:
+    0 8px 22px #28221d36,
+    0 3px 6px #28221d1a;
+
+  ul {
+    list-style: none;
+    padding: 0;
+    max-height: 48dvh;
+    overflow: auto;
+  }
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 14px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+    & + li {
+      margin-top: 16px;
+    }
+  }
+  a {
+    display: block;
+    margin-top: 4px;
+    color: var(--coral);
+    font-size: 0.9rem;
+    font-weight: 500;
+    text-decoration: none;
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+  p {
+    margin: 8px 0;
+    text-align: center;
+  }
+  button {
+    color: var(--coral);
+    &:hover {
+      color: #873733;
+    }
+  }
+  > button {
+    width: 100%;
+    margin-top: 18px;
+    border-radius: 24px;
+    &:hover {
+      background: #f7eeed;
+    }
+  }
+}
+
+.selection__notice {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  margin: 12px auto 0;
+  padding: 6px 18px;
+  background: var(--pine);
+  color: white;
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+
+  &[role='alert'] {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 16px;
+    padding-block: 16px;
+    z-index: 5;
+  }
+  button {
+    text-decoration: underline;
+  }
+}
