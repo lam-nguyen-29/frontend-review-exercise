@@ -1,0 +1,143 @@
+.forest-breeze {
+  position: absolute;
+  inset: 0;
+
+  @media (prefers-reduced-motion: reduce) {
+    .leaves,
+    button {
+      display: none;
+    }
+  }
+
+  button {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    color: var(--sage);
+    background: rgb(255 253 247 / 85%);
+    box-shadow: var(--shadow);
+
+    &:hover {
+      background: white;
+    }
+  }
+
+  &[data-paused='true'] .leaves span {
+    animation-play-state: paused;
+  }
+}
+
+.leaves {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  @media (600px < width < 820px) {
+    top: 25%;
+  }
+}
+
+// Each track starts at the canopy and ends just above the ground.
+@mixin leaf($x, $y, $drift, $color, $duration, $delay) {
+  left: $x;
+  top: $y;
+  height: 90% - $y;
+  --drift: #{$drift};
+  color: $color;
+  animation:
+    leaf-fall $duration linear $delay infinite,
+    leaf-sway ($duration * 0.25) ease-in-out $delay infinite alternate;
+}
+
+.leaves span {
+  position: absolute;
+  width: clamp(10px, 1.25vw, 21px);
+
+  &:nth-child(1) {
+    @include leaf(15%, 14%, 11vw, #84a185, 7s, -3s);
+  }
+  &:nth-child(2) {
+    @include leaf(9%, 31%, 9vw, #be8172, 6s, -1s);
+  }
+  &:nth-child(3) {
+    @include leaf(19%, 37%, 15vw, #ce997d, 8s, -6s);
+  }
+  &:nth-child(4) {
+    @include leaf(82%, 6%, -12vw, #658866, 8s, -2s);
+  }
+  &:nth-child(5) {
+    @include leaf(96%, 18%, -4vw, #adb783, 6s, -5s);
+  }
+  &:nth-child(6) {
+    @include leaf(77%, 30%, -12vw, #86a88f, 7s, -4s);
+  }
+
+  &::before {
+    content: '';
+    display: block;
+    aspect-ratio: 1.8;
+    border-radius: 95% 0 95% 0;
+    background: linear-gradient(151deg, #ffffff40 49%, transparent 51%) currentColor;
+    animation: leaf-flutter 2.4s ease-in-out infinite;
+    animation-delay: inherit;
+    animation-play-state: inherit;
+  }
+
+  @media (max-width: 600px) {
+    &:nth-child(1),
+    &:nth-child(5) {
+      display: none;
+    }
+    &:nth-child(2) {
+      @include leaf(6%, 56%, 18vw, #be8172, 5s, -1s);
+    }
+    &:nth-child(3) {
+      @include leaf(9%, 61%, 28vw, #ce997d, 6s, -4s);
+    }
+    &:nth-child(4) {
+      @include leaf(96%, 25%, -6vw, #658866, 6s, -3s);
+    }
+    &:nth-child(6) {
+      @include leaf(80%, 57%, -14vw, #86a88f, 7s, -1s);
+    }
+  }
+}
+
+@keyframes leaf-fall {
+  from {
+    opacity: 0;
+  }
+  14%,
+  80% {
+    opacity: 0.95;
+  }
+  to {
+    transform: translate(calc(var(--drift) * 0.7), 100%);
+    opacity: 0;
+  }
+}
+
+@keyframes leaf-sway {
+  to {
+    translate: calc(var(--drift) * 0.4) 0;
+  }
+}
+
+@keyframes leaf-flutter {
+  0%,
+  100% {
+    transform: rotate(-12deg) rotateX(25deg);
+  }
+  38% {
+    transform: rotate(75deg) rotateX(152deg);
+  }
+  68% {
+    transform: rotate(30deg) rotateX(210deg);
+  }
+}
