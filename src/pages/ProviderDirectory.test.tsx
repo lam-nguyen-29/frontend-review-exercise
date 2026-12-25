@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { expect, it, vi } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { sampleProviders } from '../sampleProviders';
 import { ProviderDirectory } from './ProviderDirectory';
 
@@ -157,4 +157,106 @@ it('keeps the four directory results in order between the sample profiles', asyn
   expect(within(cards[0]!).getByText('French')).toBeVisible();
   expect(within(cards[5]!).getByText('German')).toBeVisible();
   expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body)).variables.size).toBe(4);
+});
+
+afterEach(() => {
+  localStorage.clear();
+});
+
+const savedMenu = () => screen.getByRole('button', { name: /saved for later/i });
+
+async function openDirectory() {
+  const user = userEvent.setup();
+  mockApi().mockImplementation(async () => Response.json(directory([anna, lin])));
+  const visit = render(<ProviderDirectory />);
+  const [first, second] = await screen.findAllByRole('button', { name: /save .+ for later/i });
+  return { user, visit, annaHeart: first!, linHeart: second! };
+}
+
+it('updates the count while keeping each heart independently selectable', async () => {
+  const { user, annaHeart, linHeart } = await openDirectory();
+  await user.click(annaHeart);
+  await user.click(linHeart);
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (2)');
+
+  await user.click(annaHeart);
+  expect(annaHeart).toHaveAttribute('aria-pressed', 'false');
+  expect(linHeart).toHaveAttribute('aria-pressed', 'true');
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (1)');
+});
+
+it('restores the saved provider when the directory order changes', async () => {
+  const user = userEvent.setup();
+  mockApi().mockImplementation(async () => Response.json(directory([])));
+  const visit = render(<ProviderDirectory samples={sampleProviders} />);
+  const hearts = await screen.findAllByRole('button', { name: /save .+ for later/i });
+  await user.click(hearts[1]!);
+  visit.unmount();
+
+  render(<ProviderDirectory samples={[...sampleProviders].reverse()} />);
+  const restored = await screen.findAllByRole('button', { name: /save .+ for later/i });
+  expect(restored[0]).toHaveAttribute('aria-pressed', 'true');
+  expect(restored[1]).toHaveAttribute('aria-pressed', 'false');
+});
+
+it('clears the selection across visits', async () => {
+  const { user, visit, annaHeart, linHeart } = await openDirectory();
+  await user.click(annaHeart);
+  await user.click(linHeart);
+  await user.click(savedMenu());
+  await user.click(screen.getByRole('button', { name: 'Delete selection' }));
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (0)');
+  visit.unmount();
+
+  render(<ProviderDirectory />);
+  expect(await screen.findAllByRole('button', { pressed: false })).toHaveLength(2);
+});
+
+it('keeps saved providers available if the directory fails on a return visit', async () => {
+  const { user, visit, linHeart } = await openDirectory();
+  await user.click(linHeart);
+  visit.unmount();
+  vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+  mockApi().mockResolvedValue(new Response(null, { status: 503 }));
+
+  render(<ProviderDirectory />);
+  await screen.findByRole('alert');
+  await user.click(savedMenu());
+  const menu = screen.getByRole('region', { name: 'Saved providers' });
+  expect(within(menu).getByText('Lin Tran')).toBeVisible();
+  await user.click(within(menu).getByRole('button', { name: 'Remove Lin Tran' }));
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (0)');
+});
+
+it('keeps the heart unchanged and reports a failed save', async () => {
+  const { user, annaHeart } = await openDirectory();
+  const log = vi.spyOn(console, 'error').mockImplementationOnce(() => {});
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Storage full', 'QuotaExceededError');
+  });
+  await user.click(annaHeart);
+  expect(screen.getByRole('alert')).toHaveTextContent(/couldn’t save/i);
+  expect(annaHeart).toHaveAttribute('aria-pressed', 'false');
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (0)');
+  expect(log).toHaveBeenCalledWith('[Monitoring]', {
+    operation: 'update_favorites',
+    errorType: 'QuotaExceededError',
+  });
+});
+
+it('offers Undo after deleting the selection', async () => {
+  const { user, linHeart } = await openDirectory();
+  await user.click(linHeart);
+  await user.click(savedMenu());
+  await user.click(screen.getByRole('button', { name: 'Delete selection' }));
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeVisible();
+});
+
+it('removes the selected provider from the saved list', async () => {
+  const { user, annaHeart, linHeart } = await openDirectory();
+  await user.click(annaHeart);
+  await user.click(linHeart);
+  await user.click(savedMenu());
+  await user.click(screen.getByRole('button', { name: 'Remove Lin Tran' }));
+  expect(savedMenu()).toHaveAccessibleName('Saved for later (1)');
 });
