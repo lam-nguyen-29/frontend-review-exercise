@@ -1,3 +1,12 @@
+.provider-card {
+  position: relative;
+  scroll-margin-top: var(--portrait);
+
+  &:focus {
+    outline: 3px solid #bd6862;
+  }
+}
+
 .provider-card,
 .skeleton {
   height: 100%;
