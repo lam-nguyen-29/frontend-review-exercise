@@ -1,0 +1,43 @@
+:root {
+  --sage: #516253;
+  --pine: #2e382f;
+  --paper: #f6f3ea;
+  --serif: 'Fraunces Variable', Georgia, serif;
+  --shadow: 2px 4px 18px rgb(46 56 47 / 5%);
+
+  font-family: 'DM Sans Variable', system-ui, sans-serif;
+  color: var(--sage);
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body,
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid #be6b65;
+  outline-offset: 4px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

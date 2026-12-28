@@ -1,0 +1,26 @@
+[
+  {
+    "id": "profile-1",
+    "name": "Lin Tran",
+    "avatar": null,
+    "languages": ["GERMAN"]
+  },
+  {
+    "id": "profile-2",
+    "name": "Emma Weber",
+    "avatar": "/portraits/elm.svg",
+    "languages": ["SWISS_GERMAN"]
+  },
+  {
+    "id": "profile-3",
+    "name": "Daniel Frei",
+    "avatar": "/portraits/pine.svg",
+    "languages": ["SWISS_GERMAN"]
+  },
+  {
+    "id": "profile-4",
+    "name": "Rosa Conti",
+    "avatar": null,
+    "languages": ["SWISS_GERMAN"]
+  }
+]

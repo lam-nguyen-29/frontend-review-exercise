@@ -1,0 +1,130 @@
+.forest-breeze {
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 11%;
+    width: 32%;
+    height: 61%;
+    background: url('/grove.webp') center / 100% 100% no-repeat;
+    pointer-events: none;
+    opacity: 0.56;
+  }
+  &::before {
+    left: -3%;
+  }
+  &::after {
+    right: -3%;
+    scale: -1 1;
+  }
+}
+
+.forest-trees {
+  position: absolute;
+  inset: 0;
+  span {
+    position: absolute;
+    bottom: 10%;
+    width: 10%;
+    border-radius: 50%;
+    transform-origin: bottom;
+    &:hover::before {
+      filter: brightness(1.11) drop-shadow(0 0 6px #79985c88);
+    }
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform-origin: 50% 99%;
+      background: center / 100% 100% no-repeat var(--tree);
+    }
+  }
+  span:nth-child(1) {
+    left: 1%;
+    --tree: url('/linden.webp');
+    height: 81%;
+  }
+  span:nth-child(2) {
+    left: 11%;
+    --tree: url('/poplar.webp');
+    height: 67%;
+    bottom: 8%;
+  }
+  span:nth-child(3) {
+    left: 20%;
+    width: 9%;
+    --tree: url('/beech.webp');
+    height: 48%;
+  }
+  span:nth-child(4) {
+    right: 21%;
+    --tree: url('/poplar.webp');
+    height: 51%;
+  }
+  span:nth-child(5) {
+    right: 11%;
+    --tree: url('/linden.webp');
+    height: 76%;
+  }
+  span:nth-child(6) {
+    right: 1%;
+    --tree: url('/beech.webp');
+    height: 62%;
+    bottom: 8%;
+  }
+}
+
+@media (max-width: 600px) {
+  .forest-trees {
+    top: 5%;
+  }
+  .forest-breeze::before,
+  .forest-breeze::after {
+    height: 55%;
+  }
+  .forest-breeze button {
+    left: 6px;
+    bottom: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .forest-breeze[data-paused='false'] {
+    .forest-trees span {
+      transition: scale 0.8s cubic-bezier(0.24, 0.95, 0.32, 1.17);
+      @starting-style {
+        scale: 0.55 0;
+      }
+    }
+    &::before,
+    &::after {
+      translate: calc(var(--parallax, 0) * -0.45vw);
+      transition: translate 0.55s ease-out;
+    }
+    .forest-trees span:hover::before {
+      animation: tree-sway 1.6s ease-in-out;
+    }
+    .forest-trees span::before {
+      translate: calc(var(--parallax, 0) * -1vw);
+      transition:
+        translate 0.4s ease-out,
+        rotate 0.45s ease-out,
+        filter 0.25s;
+    }
+  }
+}
+
+@keyframes tree-sway {
+  0% {
+    rotate: 0deg;
+  }
+  30% {
+    rotate: 4deg;
+  }
+  67% {
+    rotate: -2.5deg;
+  }
+  100% {
+    rotate: 0deg;
+  }
+}

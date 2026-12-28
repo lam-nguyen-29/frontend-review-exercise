@@ -1,0 +1,17 @@
+.provider-portrait {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--portrait);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #c9dacc;
+  font: 500 1em var(--serif);
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
