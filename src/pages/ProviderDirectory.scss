@@ -34,6 +34,18 @@ main.container {
   gap: calc(var(--portrait) / 2 + 30px) 20px;
   padding: calc(var(--portrait) / 2) 0 0;
   list-style: none;
+
+  &[aria-busy='true'] {
+    opacity: 0.76;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity 420ms ease-out;
+
+    &[aria-busy='true'] {
+      transition-duration: 80ms;
+    }
+  }
 }
 
 .notice {

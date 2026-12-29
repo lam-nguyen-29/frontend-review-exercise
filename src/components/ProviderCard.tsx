@@ -1,12 +1,17 @@
+import { memo } from 'react';
 import type { Provider } from '../api/providers';
+import { useFavorites } from '../hooks/useFavorites';
+import { HeartButton } from './HeartButton';
 import { ProviderPortrait } from './ProviderPortrait';
 import './ProviderCard.scss';
 
-export function ProviderCard({ provider }: { provider: Provider }) {
-  const { name, avatar, languages } = provider;
+export const ProviderCard = memo(function ProviderCard({ provider }: { provider: Provider }) {
+  const { favorites, toggleFavorite } = useFavorites();
+  const { id, name, avatar, languages } = provider;
+  const saved = favorites.has(id);
 
   return (
-    <article className="provider-card">
+    <article className="provider-card" id={`provider-${id}`} tabIndex={-1}>
       <ProviderPortrait name={name} avatar={avatar} />
       <div className="provider-card__details">
         <h2>{name}</h2>
@@ -29,6 +34,12 @@ export function ProviderCard({ provider }: { provider: Provider }) {
           </p>
         )}
       </div>
+      <HeartButton
+        aria-label={`Save ${name} for later`}
+        aria-pressed={saved}
+        title={saved ? 'Remove from saved providers' : 'Save for later'}
+        onClick={() => toggleFavorite(provider)}
+      />
     </article>
   );
-}
+});
